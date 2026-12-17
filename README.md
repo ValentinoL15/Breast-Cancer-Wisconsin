@@ -34,7 +34,7 @@ Por eso la métrica principal del proyecto es el **recall de la clase maligna**,
 
 ## Dataset
 
-[Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic), del UCI Machine Learning Repository.
+[Breast Cancer Wisconsin (Diagnostic)](https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data), del UCI Machine Learning Repository.
 
 - **569 tumores** y **30 variables numéricas**.
 - **Variable objetivo:** `diagnosis` (`M` = maligno, `B` = benigno), con una proporción aproximada de 37% malignos y 63% benignos.
@@ -66,6 +66,13 @@ Breast_Cancer_Wisconsin/
 │   └── data_cancer.csv          # dataset original
 ├── notebook/
 │   └── breast_cancer.ipynb      # análisis completo: EDA, modelado y evaluación
+├── docker/
+│   ├── Dockerfile               # imagen para hacer inferencia con el modelo
+│   ├── inferencia.py            # lee un CSV de tumores y devuelve las predicciones
+│   ├── modelo.joblib            # pipeline entrenado + umbral + columnas
+│   ├── tumores_ejemplo.csv      # tumores del test, sin diagnóstico, para probar
+│   ├── requirements.txt         # dependencias de la inferencia
+│   └── README.md                # instrucciones detalladas de la imagen
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -76,8 +83,8 @@ Breast_Cancer_Wisconsin/
 Requiere **Python 3.14**.
 
 ```bash
-git clone https://github.com/ValentinoL15/Breast-Cancer-Wisconsin.git
-cd Breast-Cancer-Wisconsin
+git clone https://github.com/ValentinoL15/Breast_Cancer_Wisconsin.git
+cd Breast_Cancer_Wisconsin
 
 python -m venv venv
 ```
@@ -100,17 +107,33 @@ pip install -r requirements.txt
 
 Abrir `notebook/breast_cancer.ipynb` y ejecutar todas las celdas en orden (**Restart → Run All**).
 
+## Inferencia con Docker
+
+El modelo entrenado se puede usar sin instalar Python, con una imagen de Docker que recibe un CSV de tumores y devuelve el mismo CSV con dos columnas más: `probabilidad_maligno` y `diagnostico_predicho`. El modelo no se vuelve a entrenar: se usa el exportado desde el notebook.
+
+Con Docker Desktop abierto, desde la carpeta `docker/`:
+
+```powershell
+docker build -t cancer-mama .
+docker run --rm -v "${PWD}:/datos" cancer-mama /datos/tumores_ejemplo.csv /datos/predicciones.csv
+```
+
+En Linux, macOS o Git Bash, reemplazar `${PWD}` por `$(pwd)`.
+
+Con el archivo de ejemplo (los 114 tumores del test), el contenedor clasifica **48 como malignos**: los mismos 42 verdaderos positivos y 6 falsos positivos de la evaluación en el notebook. Esto confirma que el modelo dentro del contenedor predice igual que en el entrenamiento.
+
+Más detalles sobre el formato de entrada y salida en [`docker/README.md`](docker/README.md).
+
 ## Tecnologías
 
 - Python 3.14
 - pandas, NumPy
 - Matplotlib, seaborn
 - scikit-learn 1.10
+- Docker
 
 ## Próximos pasos
 
-- Comparar con otros modelos (Random Forest, SVM, Gradient Boosting) mediante validación cruzada.
-- Proponer un esquema de tres zonas (benigno / revisión por especialista / maligno) para los casos de probabilidad intermedia.
 - Exponer el modelo mediante una API para hacer predicciones sobre casos nuevos.
 
 ## Referencia del dataset
