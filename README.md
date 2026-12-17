@@ -76,8 +76,8 @@ Breast_Cancer_Wisconsin/
 Requiere **Python 3.14**.
 
 ```bash
-git clone https://github.com/<tu-usuario>/Breast_Cancer_Wisconsin.git
-cd Breast_Cancer_Wisconsin
+git clone https://github.com/ValentinoL15/Breast-Cancer-Wisconsin.git
+cd Breast-Cancer-Wisconsin
 
 python -m venv venv
 ```
