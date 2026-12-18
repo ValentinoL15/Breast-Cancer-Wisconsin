@@ -2,6 +2,10 @@
 
 Modelo de machine learning que predice si un tumor de mama es **maligno o benigno** a partir de características de los núcleos celulares, obtenidas de imágenes digitalizadas de una punción aspirativa con aguja fina (PAAF).
 
+[![Abrir en Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://breast-cancer-wisconsin.streamlit.app/)
+
+**Probá la app:** https://breast-cancer-wisconsin.streamlit.app/
+
 > **Proyecto educativo.** Este modelo no es una herramienta de diagnóstico médico y no debe usarse para tomar decisiones clínicas.
 
 ## Resultados principales
@@ -180,7 +184,7 @@ curl -X POST http://localhost:8000/predecir -H "Content-Type: application/json" 
 
 ## Interfaz web con Streamlit
 
-Una página para usar el modelo sin escribir código. Igual que la API, carga el mismo `modelo.joblib` y reutiliza `docker/inferencia.py`.
+Una página para usar el modelo sin escribir código, publicada en **Streamlit Community Cloud**: https://breast-cancer-wisconsin.streamlit.app/. Igual que la API, carga el mismo `modelo.joblib` y reutiliza `docker/inferencia.py`.
 
 - **Un tumor:** formulario con las 20 medidas, agrupadas en media, error estándar y peor valor. Tiene botones para cargar un ejemplo maligno, uno benigno o un caso dudoso del test, y muestra el diagnóstico y la probabilidad de malignidad respecto del umbral.
 - **Varios tumores:** se sube un CSV (o se usan los 114 tumores del test), y muestra las predicciones en una tabla que se puede descargar. Con el test clasifica **48 tumores como malignos**, igual que el notebook, la inferencia por lotes y la API.
@@ -203,10 +207,6 @@ Se abre sola en el navegador, en http://localhost:8501.
 - FastAPI, Uvicorn
 - Streamlit
 - Docker
-
-## Próximos pasos
-
-- Publicar la interfaz en Streamlit Community Cloud para tener un link público.
 
 ## Referencia del dataset
 
