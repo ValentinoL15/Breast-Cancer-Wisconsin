@@ -1,0 +1,22 @@
+{
+    "radius_mean": 20.6,
+    "texture_mean": 29.33,
+    "smoothness_mean": 0.1178,
+    "compactness_mean": 0.277,
+    "concavity_mean": 0.3514,
+    "symmetry_mean": 0.2397,
+    "fractal_dimension_mean": 0.07016,
+    "radius_se": 0.726,
+    "texture_se": 1.595,
+    "smoothness_se": 0.006522,
+    "compactness_se": 0.06158,
+    "concavity_se": 0.07117,
+    "concave_points_se": 0.01664,
+    "symmetry_se": 0.02324,
+    "fractal_dimension_se": 0.006185,
+    "smoothness_worst": 0.165,
+    "compactness_worst": 0.8681,
+    "concavity_worst": 0.9387,
+    "symmetry_worst": 0.4087,
+    "fractal_dimension_worst": 0.124
+}

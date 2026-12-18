@@ -73,8 +73,17 @@ Breast_Cancer_Wisconsin/
 │   ├── tumores_ejemplo.csv      # tumores del test, sin diagnóstico, para probar
 │   ├── requirements.txt         # dependencias de la inferencia
 │   └── README.md                # instrucciones detalladas de la imagen
+├── api/
+│   ├── main.py                  # API con FastAPI (reutiliza docker/inferencia.py)
+│   ├── requirements.txt         # dependencias de la API
+│   ├── Dockerfile               # imagen de la API
+│   └── ejemplos/                # un tumor maligno y uno benigno (JSON) para probar
+├── app/
+│   ├── streamlit_app.py         # interfaz web con Streamlit
+│   └── requirements.txt         # dependencias de la interfaz
 ├── requirements.txt
 ├── .gitignore
+├── .dockerignore
 └── README.md
 ```
 
@@ -124,17 +133,80 @@ Con el archivo de ejemplo (los 114 tumores del test), el contenedor clasifica **
 
 Más detalles sobre el formato de entrada y salida en [`docker/README.md`](docker/README.md).
 
+## API con FastAPI
+
+Además de la inferencia por lotes (un CSV entra, un CSV sale), el modelo se puede usar como un servicio que queda encendido y responde al instante: se le manda un tumor por HTTP y devuelve la predicción. La API carga el mismo `modelo.joblib` y reutiliza el código de `docker/inferencia.py`, así las dos formas predicen exactamente igual.
+
+| Endpoint | Qué hace |
+|---|---|
+| `GET /salud` | Confirma que la API funciona y que el modelo está cargado |
+| `POST /predecir` | Recibe las medidas de un tumor y devuelve la probabilidad de malignidad y el diagnóstico |
+| `POST /predecir/lote` | Lo mismo, para una lista de tumores |
+| `GET /docs` | Documentación interactiva, para probar la API desde el navegador |
+
+Ejemplo de respuesta de `/predecir`:
+
+```json
+{"probabilidad_maligno": 0.305, "diagnostico": "Maligno", "umbral": 0.2929}
+```
+
+**Sin Docker**, desde la raíz del proyecto y con el entorno virtual activado:
+
+```bash
+pip install -r api/requirements.txt
+uvicorn api.main:app --reload
+```
+
+**Con Docker**, desde la raíz del proyecto (la imagen usa archivos de `docker/`):
+
+```bash
+docker build -f api/Dockerfile -t cancer-mama-api .
+docker run --rm -p 8000:8000 cancer-mama-api
+```
+
+En los dos casos, la documentación queda en http://localhost:8000/docs. Ahí aparece un tumor del test cargado como ejemplo: con **Try it out → Execute** se ve la predicción. Enviando los 114 tumores del test a `/predecir/lote`, la API clasifica **48 como malignos**, igual que el notebook y que la inferencia por lotes.
+
+También se puede probar desde otra terminal, con los tumores de `api/ejemplos/` (uno maligno y uno benigno, del conjunto de test):
+
+```powershell
+# PowerShell
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/predecir -ContentType "application/json" -InFile api\ejemplos\tumor_maligno.json
+```
+
+```bash
+# Linux, macOS o Git Bash
+curl -X POST http://localhost:8000/predecir -H "Content-Type: application/json" -d @api/ejemplos/tumor_benigno.json
+```
+
+## Interfaz web con Streamlit
+
+Una página para usar el modelo sin escribir código. Igual que la API, carga el mismo `modelo.joblib` y reutiliza `docker/inferencia.py`.
+
+- **Un tumor:** formulario con las 20 medidas, agrupadas en media, error estándar y peor valor. Tiene botones para cargar un ejemplo maligno, uno benigno o un caso dudoso del test, y muestra el diagnóstico y la probabilidad de malignidad respecto del umbral.
+- **Varios tumores:** se sube un CSV (o se usan los 114 tumores del test), y muestra las predicciones en una tabla que se puede descargar. Con el test clasifica **48 tumores como malignos**, igual que el notebook, la inferencia por lotes y la API.
+
+Desde la raíz del proyecto, con el entorno virtual activado:
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+Se abre sola en el navegador, en http://localhost:8501.
+
 ## Tecnologías
 
 - Python 3.14
 - pandas, NumPy
 - Matplotlib, seaborn
 - scikit-learn 1.10
+- FastAPI, Uvicorn
+- Streamlit
 - Docker
 
 ## Próximos pasos
 
-- Exponer el modelo mediante una API para hacer predicciones sobre casos nuevos.
+- Publicar la interfaz en Streamlit Community Cloud para tener un link público.
 
 ## Referencia del dataset
 

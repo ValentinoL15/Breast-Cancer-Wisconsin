@@ -1,0 +1,10 @@
+# La imagen de la API se construye desde la raíz del proyecto:
+# no hace falta mandarle a Docker el entorno virtual, los datos ni el notebook.
+venv/
+.venv/
+.git/
+data/
+notebook/
+__pycache__/
+*.py[cod]
+docker/predicciones.csv
